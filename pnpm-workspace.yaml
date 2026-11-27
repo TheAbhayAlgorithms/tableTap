@@ -2,9 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
 
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - supabase
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
+  sharp: true
+  supabase: true
