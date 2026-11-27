@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   computeOrderPricing,
   formatMinorCurrency,
@@ -84,6 +86,7 @@ export function CustomerMenuApp({
   modifierGroups,
   modifierOptions,
 }: Props) {
+  const router = useRouter();
   const [locale, setLocale] = useState<SupportedLocale>('en');
   const [tab, setTab] = useState<'menu' | 'orders'>('menu');
   const [activeCategory, setActiveCategory] = useState<string>(categories[0]?.id ?? '');
@@ -225,13 +228,17 @@ export function CustomerMenuApp({
           })),
         }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; order?: { id: string } };
       if (!res.ok) {
         setOrderError(data.error ?? 'Could not place order');
         return;
       }
       clearCart();
       setCartOpen(false);
+      if (data.order?.id) {
+        router.push(`/t/${table.slug}/order/${data.order.id}?k=${encodeURIComponent(qrToken)}`);
+        return;
+      }
       await refreshOrders();
       setTab('orders');
     } finally {
@@ -406,15 +413,23 @@ export function CustomerMenuApp({
                 <p className="mt-2 text-sm font-semibold">
                   {formatMinorCurrency(ord.total_minor, cafe.currency)}
                 </p>
-                {ord.is_own_order && ord.status === 'PLACED' && (
-                  <button
-                    type="button"
-                    onClick={() => handleCancelOrder(ord.id)}
-                    className="mt-3 min-h-[44px] rounded-xl border border-red-300 px-4 text-xs font-semibold text-red-800"
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link
+                    href={`/t/${table.slug}/order/${ord.id}?k=${encodeURIComponent(qrToken)}`}
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink"
                   >
-                    Cancel Order
-                  </button>
-                )}
+                    Track Live →
+                  </Link>
+                  {ord.is_own_order && ord.status === 'PLACED' && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancelOrder(ord.id)}
+                      className="min-h-[44px] rounded-xl border border-red-300 px-4 text-xs font-semibold text-red-800"
+                    >
+                      Cancel Order
+                    </button>
+                  )}
+                </div>
               </div>
             ))
           )}
