@@ -1,7 +1,8 @@
+import 'dotenv/config';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const dbUrl = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const dbUrl = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:55322/postgres';
 const testFile = path.resolve(process.cwd(), 'supabase/tests/rls_isolation.sql');
 
 console.log('Running RLS isolation tests against', dbUrl);
