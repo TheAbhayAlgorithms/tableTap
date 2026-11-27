@@ -52,6 +52,7 @@ export function OrderTracker({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [reconnecting, setReconnecting] = useState(false);
   const [waiterCalled, setWaiterCalled] = useState(false);
+  const [ratingSent, setRatingSent] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const refetchOrder = useCallback(async () => {
@@ -296,6 +297,36 @@ export function OrderTracker({
             >
               Edit Cart &amp; Reorder
             </Link>
+          )}
+
+          {order.status === 'SERVED' && order.is_own_order && (
+            <div className="rounded-xl border border-border bg-surface-muted p-4 text-center">
+              <p className="text-sm font-semibold">
+                {ratingSent ? 'Thanks for your feedback!' : 'How was your order?'}
+              </p>
+              <div className="mt-2 flex justify-center gap-2">
+                {[1, 2, 3, 4, 5].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    disabled={ratingSent !== null}
+                    onClick={async () => {
+                      const res = await fetch(`/api/orders/${order.id}/feedback`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ rating: r }),
+                      });
+                      if (res.ok) setRatingSent(r);
+                    }}
+                    className={`min-h-[44px] min-w-[44px] rounded-xl border text-base font-semibold ${
+                      ratingSent === r ? 'bg-accent text-accent-ink' : 'bg-surface'
+                    }`}
+                  >
+                    {r}★
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </section>

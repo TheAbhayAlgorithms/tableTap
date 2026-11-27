@@ -17,6 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'TableTap — QR Table Ordering',
   description: 'Privacy-first QR table ordering and live kitchen tracking for cafes.',
+  manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

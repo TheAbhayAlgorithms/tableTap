@@ -1,0 +1,16 @@
+{
+  "name": "TableTap — QR Table Ordering",
+  "short_name": "TableTap",
+  "description": "Privacy-first QR table ordering and live order tracking for cafes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#9a3412",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
