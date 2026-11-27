@@ -14,6 +14,7 @@ export interface KdsOrderItem {
 
 export interface KdsOrder {
   id: string;
+  session_id?: string;
   order_no: string;
   status: OrderStatus;
   is_delayed: boolean;
@@ -191,6 +192,13 @@ export function KitchenBoard({
       setMenuItems((prev) =>
         prev.map((m) => (m.id === item.id ? { ...m, is_available: !item.is_available } : m)),
       );
+    }
+  }
+
+  async function blockSession(sessionId: string) {
+    const res = await fetch(`/api/kitchen/sessions/${sessionId}/block`, { method: 'POST' });
+    if (res.ok) {
+      await fetchOrders();
     }
   }
 
@@ -391,6 +399,15 @@ export function KitchenBoard({
                         REJECT
                       </button>
                     </div>
+                    {ord.session_id && (
+                      <button
+                        type="button"
+                        onClick={() => void blockSession(ord.session_id!)}
+                        className="mt-2 min-h-[44px] w-full rounded-xl border border-red-400/50 text-xs font-semibold text-red-200"
+                      >
+                        Block Session
+                      </button>
+                    )}
                   </article>
                 ))}
               </div>

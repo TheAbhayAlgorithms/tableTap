@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { computeOrderPricing, PlaceOrderInputSchema } from '@tabletap/core';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { getActiveCustomerSession } from '@/lib/auth/customer';
+import { checkRateLimit } from '@/lib/auth/rate-limit';
+import { verifyRotatingTableCode } from '@/lib/auth/occupancy';
 
 export async function GET() {
   const session = await getActiveCustomerSession();
@@ -64,14 +66,49 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, idempotentReplay: true, order: existingOrder });
   }
 
-  // 2. Load cafe pricing config
+  // 1b. Rate limits: max 5 orders per 10 min per session & per table; 100 per cafe
+  const tenMinMs = 10 * 60_000;
+  const sessLimit = checkRateLimit(`order-sess:${session.sessionId}`, 5, tenMinMs);
+  if (!sessLimit.allowed) {
+    return NextResponse.json(
+      { error: `Order rate limit exceeded. Try again in ${sessLimit.retryAfterSeconds}s.` },
+      { status: 429 },
+    );
+  }
+  const tblLimit = checkRateLimit(`order-table:${session.tableId}`, 5, tenMinMs);
+  if (!tblLimit.allowed) {
+    return NextResponse.json(
+      { error: `Table order rate limit exceeded. Try again in ${tblLimit.retryAfterSeconds}s.` },
+      { status: 429 },
+    );
+  }
+  const cafeLimit = checkRateLimit(`order-cafe:${session.cafeId}`, 100, tenMinMs);
+  if (!cafeLimit.allowed) {
+    return NextResponse.json({ error: 'Cafe order rate limit exceeded.' }, { status: 429 });
+  }
+
+  // 2. Load cafe pricing & occupancy gate config
   const { data: cafe, error: cafeErr } = await admin
     .from('cafes')
-    .select('tax_pct, service_pct')
+    .select('tax_pct, service_pct, settings')
     .eq('id', session.cafeId)
     .single();
   if (cafeErr || !cafe) {
     return NextResponse.json({ error: 'Cafe not found' }, { status: 404 });
+  }
+
+  const settings = (cafe.settings ?? {}) as { occupancy_gate?: string };
+  if (settings.occupancy_gate === 'code' && !session.confirmedByStaff) {
+    if (!parsed.data.tableCode || !verifyRotatingTableCode(session.cafeId, parsed.data.tableCode)) {
+      return NextResponse.json(
+        { error: 'Please enter the 4-digit table code shown at the counter.' },
+        { status: 403 },
+      );
+    }
+    await admin
+      .from('table_sessions')
+      .update({ confirmed_by_staff: true })
+      .eq('id', session.sessionId);
   }
 
   // 3. Load authoritative menu items & modifier options from DB

@@ -60,5 +60,12 @@ export async function POST(
     return NextResponse.json({ error: error.message }, { status });
   }
 
+  if (parsed.data.toStatus === 'ACCEPTED' && data && typeof data === 'object' && 'session_id' in data) {
+    await client
+      .from('table_sessions')
+      .update({ confirmed_by_staff: true })
+      .eq('id', (data as { session_id: string }).session_id);
+  }
+
   return NextResponse.json({ ok: true, order: data });
 }
