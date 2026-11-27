@@ -11,7 +11,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'pnpm --filter @tabletap/web exec next start -p 3005',
+    command: 'pnpm --filter @tabletap/web exec next start -H 127.0.0.1 -p 3005',
     url: 'http://127.0.0.1:3005/api/health',
     reuseExistingServer: false,
     timeout: 30_000,
