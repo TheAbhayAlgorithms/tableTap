@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+out
+.env
+.env.local
+.env.*.local
+supabase/.temp
+playwright-report
+test-results
+*.tsbuildinfo

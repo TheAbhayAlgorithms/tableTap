@@ -1,0 +1,48 @@
+:root {
+  /* Warm, calm, cafe-like light surface */
+  --tt-bg: #faf7f2;
+  --tt-surface: #ffffff;
+  --tt-surface-muted: #f2ece3;
+  --tt-ink: #1f1a17;
+  --tt-ink-muted: #5c5149;
+  --tt-border: #e5ddd1;
+
+  /* Configurable cafe accent (WCAG AA on #faf7f2 and #ffffff) */
+  --tt-accent: #9a3412;
+  --tt-accent-ink: #ffffff;
+  --tt-accent-soft: #ffedd5;
+
+  /* Semantic status colours (always paired with icon + text) */
+  --tt-success: #166534;
+  --tt-warning: #92400e;
+  --tt-danger: #991b1b;
+
+  /* Geometry, shadow & motion */
+  --tt-radius-card: 16px;
+  --tt-radius-pill: 9999px;
+  --tt-shadow-soft: 0 4px 20px rgba(31, 26, 23, 0.06);
+  --tt-touch-min: 44px;
+  --tt-motion-duration: 200ms;
+  --tt-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --tt-font-display: 'Fraunces', Georgia, serif;
+  --tt-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.tt-kitchen-dark {
+  --tt-bg: #111315;
+  --tt-surface: #1b1f24;
+  --tt-surface-muted: #242a31;
+  --tt-ink: #f8fafc;
+  --tt-ink-muted: #cbd5e1;
+  --tt-border: #334155;
+  --tt-accent: #f97316;
+  --tt-accent-ink: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tt-motion-duration: 0ms;
+  }
+}
