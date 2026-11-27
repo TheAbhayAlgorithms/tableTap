@@ -7,7 +7,13 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
+    baseURL: 'http://127.0.0.1:3005',
     trace: 'on-first-retry',
+  },
+  webServer: {
+    command: 'pnpm --filter @tabletap/web exec next start -p 3005',
+    url: 'http://127.0.0.1:3005/api/health',
+    reuseExistingServer: false,
+    timeout: 30_000,
   },
 });
