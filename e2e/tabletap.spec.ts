@@ -43,6 +43,9 @@ test.describe('TableTap Section 9 End-to-End Flows', () => {
     await customerPage.goto(`/t/t3?k=${encodeURIComponent(t3Token)}`);
     await expect(customerPage.getByText('Table T3')).toBeVisible();
     await expect(customerPage.getByText('Brew & Bite Demo Cafe')).toBeVisible();
+    await customerPage.screenshot({
+      path: '/Users/abhayrajsingh/.gemini/antigravity/brain/f1b9f0be-845e-4f33-8c00-cf4857f225be/e2e_customer_menu_390px.png',
+    });
 
     // Add Latte to cart
     const latteCard = customerPage.locator('article', { hasText: 'Latte' }).first();
@@ -76,6 +79,12 @@ test.describe('TableTap Section 9 End-to-End Flows', () => {
     // Customer sees amber delay banner
     await expect(customerPage.getByText(/Running a few minutes late/i)).toBeVisible({
       timeout: 12_000,
+    });
+    await customerPage.screenshot({
+      path: '/Users/abhayrajsingh/.gemini/antigravity/brain/f1b9f0be-845e-4f33-8c00-cf4857f225be/e2e_customer_tracking_delay_390px.png',
+    });
+    await kitchenPage.screenshot({
+      path: '/Users/abhayrajsingh/.gemini/antigravity/brain/f1b9f0be-845e-4f33-8c00-cf4857f225be/e2e_kitchen_kds_1280px.png',
     });
 
     // 5. Kitchen transitions Preparing -> Ready -> Served
