@@ -46,7 +46,7 @@ export default async function AdminOverviewPage() {
   return (
     <AdminShell displayName={session.displayName} role={session.role}>
       <h2 className="font-display text-2xl font-semibold text-ink">Cafe Overview</h2>
-      <p className="mt-1 text-sm text-ink-muted">Brew &amp; Bite Demo Cafe — Admin Console</p>
+      <p className="mt-1 text-sm text-ink-muted">TableTap Admin Console</p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <div className="rounded-card border border-border bg-surface p-5">

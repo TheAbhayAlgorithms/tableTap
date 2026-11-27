@@ -40,7 +40,7 @@ export default async function AdminSettingsPage() {
       </p>
       <SettingsForm
         initial={{
-          name: (cafe?.name as string) ?? 'Brew & Bite Demo Cafe',
+          name: (cafe?.name as string) ?? 'TableTap Cafe',
           taxPct: Number(cafe?.tax_pct ?? 5),
           servicePct: Number(cafe?.service_pct ?? 0),
           accentHex: theme.accent ?? '#9a3412',

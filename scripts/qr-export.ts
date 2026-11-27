@@ -17,7 +17,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+  const cliUrl = process.argv[2];
+  const appUrl = (cliUrl ?? process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
   const entries = JSON.parse(fs.readFileSync(tokensPath, 'utf8')) as DemoTokenEntry[];
 
   const sheetCards: string[] = [];
