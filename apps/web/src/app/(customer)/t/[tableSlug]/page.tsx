@@ -1,11 +1,18 @@
 import crypto from 'node:crypto';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
+import {
+  CustomerMenuApp,
+  type CustomerMenuCategory,
+  type CustomerMenuItem,
+  type CustomerModifierGroup,
+  type CustomerModifierOption,
+} from '@/components/customer/CustomerMenuApp';
 
 function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
 
-export default async function CustomerTableScanPage({
+export default async function CustomerTablePage({
   params,
   searchParams,
 }: {
@@ -31,7 +38,7 @@ export default async function CustomerTableScanPage({
   const admin = createSupabaseAdminClient();
   const { data: table } = await admin
     .from('tables')
-    .select('id, label, slug, active, qr_secret_hash')
+    .select('id, cafe_id, label, slug, active, qr_secret_hash')
     .eq('slug', tableSlug)
     .eq('active', true)
     .single();
@@ -50,20 +57,54 @@ export default async function CustomerTableScanPage({
     );
   }
 
+  const [{ data: cafe }, { data: categories }, { data: items }, { data: modGroups }, { data: modOpts }] =
+    await Promise.all([
+      admin
+        .from('cafes')
+        .select('id, name, currency, tax_pct, service_pct')
+        .eq('id', table.cafe_id)
+        .single(),
+      admin
+        .from('categories')
+        .select('id, name, sort_order')
+        .eq('cafe_id', table.cafe_id)
+        .order('sort_order', { ascending: true }),
+      admin
+        .from('menu_items')
+        .select(
+          'id, category_id, name, description, price_minor, image_url, diet_type, tags, is_available, prep_minutes',
+        )
+        .eq('cafe_id', table.cafe_id)
+        .order('sort_order', { ascending: true }),
+      admin
+        .from('modifier_groups')
+        .select('id, item_id, name, min_select, max_select')
+        .eq('cafe_id', table.cafe_id),
+      admin
+        .from('modifier_options')
+        .select('id, group_id, name, price_delta_minor, is_available')
+        .eq('cafe_id', table.cafe_id),
+    ]);
+
+  if (!cafe) {
+    return null;
+  }
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
-      <div className="rounded-card border border-border bg-surface p-6 shadow-sm">
-        <span className="inline-flex rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-          Table {table.label}
-        </span>
-        <h1 className="mt-3 font-display text-2xl font-semibold text-ink">
-          Brew &amp; Bite Demo Cafe
-        </h1>
-        <p className="mt-2 text-sm text-ink-muted">
-          QR verified for Table {table.label}. Full mobile menu, cart, and live tracking will be
-          mounted here in Phase 4.
-        </p>
-      </div>
-    </main>
+    <CustomerMenuApp
+      cafe={{
+        id: cafe.id as string,
+        name: cafe.name as string,
+        currency: cafe.currency as string,
+        taxPct: Number(cafe.tax_pct),
+        servicePct: Number(cafe.service_pct),
+      }}
+      table={{ label: table.label as string, slug: table.slug as string }}
+      qrToken={k}
+      categories={(categories ?? []) as CustomerMenuCategory[]}
+      items={(items ?? []) as CustomerMenuItem[]}
+      modifierGroups={(modGroups ?? []) as CustomerModifierGroup[]}
+      modifierOptions={(modOpts ?? []) as CustomerModifierOption[]}
+    />
   );
 }
