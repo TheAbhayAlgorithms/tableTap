@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { PROTOTYPE_MENU_ITEMS } from '@/lib/prototype/menu';
-import { createOrder, getOrderById, listOrders, updateOrder } from '@/lib/prototype/store';
+import {
+  createOrder,
+  getOrderById,
+  listMenuItems,
+  listOrders,
+  updateOrder,
+} from '@/lib/prototype/store';
 
 export const dynamic = 'force-dynamic';
 
