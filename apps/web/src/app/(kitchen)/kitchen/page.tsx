@@ -31,7 +31,7 @@ export default function KitchenDashboardPage() {
 
   async function handleAction(
     orderId: string,
-    action: 'ACCEPT' | 'READY' | 'SERVED',
+    action: 'ACCEPT' | 'READY',
     estimatedMinutes?: number,
   ) {
     setError(null);
@@ -55,8 +55,7 @@ export default function KitchenDashboardPage() {
     }
   }
 
-  const activeOrders = orders.filter((o) => o.status !== 'SERVED');
-  const servedOrders = orders.filter((o) => o.status === 'SERVED');
+  const activeOrders = orders.filter((o) => o.status === 'PENDING' || o.status === 'ACCEPTED');
 
   return (
     <div className="min-h-screen bg-bg">
@@ -128,9 +127,7 @@ export default function KitchenDashboardPage() {
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           order.status === 'PENDING'
                             ? 'bg-amber-100 text-amber-800'
-                            : order.status === 'ACCEPTED'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-emerald-100 text-emerald-800'
+                            : 'bg-blue-100 text-blue-800'
                         }`}
                       >
                         {order.status}
@@ -202,23 +199,7 @@ export default function KitchenDashboardPage() {
                           onClick={() => handleAction(order.id, 'READY')}
                           className="min-h-[40px] rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                         >
-                          Mark Ready
-                        </button>
-                      </div>
-                    )}
-
-                    {order.status === 'READY' && (
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-semibold text-emerald-700">
-                          Ready for Table {order.tableNumber}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleAction(order.id, 'SERVED')}
-                          className="min-h-[40px] rounded-xl border border-border bg-surface-muted px-4 py-2 text-xs font-semibold text-ink hover:bg-border/40 disabled:opacity-50"
-                        >
-                          Mark Served
+                          {isBusy ? 'Updating…' : 'Mark Ready (Delivered)'}
                         </button>
                       </div>
                     )}
@@ -227,28 +208,6 @@ export default function KitchenDashboardPage() {
               );
             })}
           </div>
-        )}
-
-        {servedOrders.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              Served Orders ({servedOrders.length})
-            </h2>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {servedOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 text-xs text-ink-muted"
-                >
-                  <span>
-                    <strong className="text-ink">Table {order.tableNumber}</strong> • Order #
-                    {order.orderNumber}
-                  </span>
-                  <span>{order.items.reduce((sum, i) => sum + i.quantity, 0)} items • Served</span>
-                </div>
-              ))}
-            </div>
-          </section>
         )}
       </main>
     </div>

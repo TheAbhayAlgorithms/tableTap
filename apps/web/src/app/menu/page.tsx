@@ -1,9 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PROTOTYPE_CATEGORIES, PROTOTYPE_MENU_ITEMS } from '@/lib/prototype/menu';
+import type { PrototypeOrder } from '@/lib/prototype/store';
+
+const ACTIVE_ORDER_KEY = 'tabletap_active_order';
 
 export default function MenuPage() {
   const router = useRouter();
@@ -12,6 +15,65 @@ export default function MenuPage() {
   const [tableNumber, setTableNumber] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeOrder, setActiveOrder] = useState<PrototypeOrder | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    try {
+      const raw = localStorage.getItem(ACTIVE_ORDER_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PrototypeOrder;
+        if (parsed?.id && (parsed.status === 'PENDING' || parsed.status === 'ACCEPTED')) {
+          setActiveOrder(parsed);
+        } else {
+          localStorage.removeItem(ACTIVE_ORDER_KEY);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    async function refreshActiveOrder() {
+      let currentId: string | null = null;
+      try {
+        const raw = localStorage.getItem(ACTIVE_ORDER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as PrototypeOrder;
+          currentId = parsed?.id ?? null;
+        }
+      } catch {
+        return;
+      }
+      if (!currentId) return;
+
+      try {
+        const res = await fetch(`/api/prototype/orders?id=${encodeURIComponent(currentId)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const latest = data.order as PrototypeOrder | undefined;
+        if (!latest || !mounted) return;
+
+        if (latest.status === 'READY' || latest.status === 'SERVED') {
+          localStorage.removeItem(ACTIVE_ORDER_KEY);
+          setActiveOrder(null);
+        } else {
+          localStorage.setItem(ACTIVE_ORDER_KEY, JSON.stringify(latest));
+          setActiveOrder(latest);
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    }
+
+    refreshActiveOrder();
+    const timer = setInterval(refreshActiveOrder, 2000);
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   const visibleItems = useMemo(() => {
     if (selectedCategory === 'All') return PROTOTYPE_MENU_ITEMS;
@@ -71,6 +133,11 @@ export default function MenuPage() {
         setSubmitting(false);
         return;
       }
+      try {
+        localStorage.setItem(ACTIVE_ORDER_KEY, JSON.stringify(data.order));
+      } catch {
+        // Ignore storage errors
+      }
       router.push(`/order/${data.order.id}`);
     } catch {
       setError('Network error. Please try again.');
@@ -118,6 +185,39 @@ export default function MenuPage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-5">
+        {activeOrder && (
+          <div className="mb-5 rounded-card border border-accent/40 bg-accent-soft p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  Your Placed Order • Table {activeOrder.tableNumber}
+                </p>
+                <p className="mt-0.5 font-display text-base font-semibold text-ink">
+                  {activeOrder.status === 'PENDING'
+                    ? `Order #${activeOrder.orderNumber} — Waiting for kitchen time`
+                    : `Order #${activeOrder.orderNumber} — Ready in ~${activeOrder.estimatedMinutes} mins`}
+                </p>
+              </div>
+              <Link
+                href={`/order/${activeOrder.id}`}
+                className="rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:opacity-90"
+              >
+                View Status →
+              </Link>
+            </div>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {activeOrder.items.map((item) => (
+                <li
+                  key={item.itemId}
+                  className="rounded-lg bg-surface px-2.5 py-1 text-xs font-medium text-ink"
+                >
+                  {item.name} × {item.quantity}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="grid gap-3">
           {visibleItems.map((item) => {
             const qty = quantities[item.id] ?? 0;
