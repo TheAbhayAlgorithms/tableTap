@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const menuMap = new Map(PROTOTYPE_MENU_ITEMS.map((item) => [item.id, item]));
+    const menuMap = new Map(listMenuItems().map((item) => [item.id, item]));
     const resolvedItems = [];
 
     for (const entry of parsed.data.items) {

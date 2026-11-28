@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { verifyPrototypeAdminPin } from '@/lib/prototype/store';
 
 const PinSchema = z.object({
   pin: z.string().regex(/^\d{6}$/, 'PIN must be exactly 6 digits'),
 });
-
-export function verifyPrototypeAdminPin(pin: string): boolean {
-  const expected = process.env.PROTOTYPE_ADMIN_PIN ?? '123456';
-  return pin === expected;
-}
 
 export async function POST(req: NextRequest) {
   try {

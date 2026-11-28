@@ -3,13 +3,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { PROTOTYPE_CATEGORIES, PROTOTYPE_MENU_ITEMS } from '@/lib/prototype/menu';
+import {
+  PROTOTYPE_CATEGORIES,
+  PROTOTYPE_MENU_ITEMS,
+  type PrototypeMenuItem,
+} from '@/lib/prototype/menu';
 import type { PrototypeOrder } from '@/lib/prototype/store';
 
 const ACTIVE_ORDER_KEY = 'tabletap_active_order';
 
 export default function MenuPage() {
   const router = useRouter();
+  const [menuItems, setMenuItems] = useState<PrototypeMenuItem[]>(PROTOTYPE_MENU_ITEMS);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [tableNumber, setTableNumber] = useState<string>('');
@@ -67,18 +72,34 @@ export default function MenuPage() {
       }
     }
 
+    async function refreshMenu() {
+      try {
+        const res = await fetch('/api/prototype/menu', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted && Array.isArray(data.items)) {
+          setMenuItems(data.items);
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    }
+
+    refreshMenu();
     refreshActiveOrder();
-    const timer = setInterval(refreshActiveOrder, 2000);
+    const orderTimer = setInterval(refreshActiveOrder, 2000);
+    const menuTimer = setInterval(refreshMenu, 4000);
     return () => {
       mounted = false;
-      clearInterval(timer);
+      clearInterval(orderTimer);
+      clearInterval(menuTimer);
     };
   }, []);
 
   const visibleItems = useMemo(() => {
-    if (selectedCategory === 'All') return PROTOTYPE_MENU_ITEMS;
-    return PROTOTYPE_MENU_ITEMS.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+    if (selectedCategory === 'All') return menuItems;
+    return menuItems.filter((item) => item.category === selectedCategory);
+  }, [selectedCategory, menuItems]);
 
   const cartEntries = useMemo(() => {
     return Object.entries(quantities)
@@ -154,10 +175,7 @@ export default function MenuPage() {
             <p className="text-xs text-ink-muted">Select items and enter your table number</p>
           </div>
           <div className="flex items-center gap-3 text-xs font-semibold">
-            <Link href="/" className="text-ink-muted hover:text-ink">
-              QR Page
-            </Link>
-            <Link href="/kitchen" className="text-accent hover:underline">
+            <Link href="/" className="text-accent hover:underline">
               Kitchen
             </Link>
           </div>
@@ -229,6 +247,7 @@ export default function MenuPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-base font-semibold text-ink">{item.name}</h2>
+                    <span className="text-sm font-semibold text-ink">₹{item.price}</span>
                     {item.tag && (
                       <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
                         {item.tag}

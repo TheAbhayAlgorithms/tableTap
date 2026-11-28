@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { addMenuItem, deleteMenuItem, listMenuItems } from '@/lib/prototype/store';
-import { verifyPrototypeAdminPin } from '../admin-auth/route';
+import {
+  addMenuItem,
+  deleteMenuItem,
+  listMenuItems,
+  verifyPrototypeAdminPin,
+} from '@/lib/prototype/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +19,7 @@ const CreateMenuItemSchema = z.object({
     'Bakery & Desserts',
   ]),
   description: z.string().trim().min(2, 'Short description is required').max(240),
+  price: z.number().min(0, 'Price must be 0 or higher').max(100000),
   tag: z.string().trim().max(24).optional(),
 });
 
@@ -49,6 +54,7 @@ export async function POST(req: NextRequest) {
       name: parsed.data.name,
       category: parsed.data.category,
       description: parsed.data.description,
+      price: parsed.data.price,
       tag: parsed.data.tag,
     });
 

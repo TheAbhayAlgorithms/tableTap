@@ -90,9 +90,21 @@ function getState(): PrototypeStoreState {
 
 function getMenuState(): PrototypeMenuItem[] {
   if (!globalForStore.__tableTapPrototypeMenu) {
-    globalForStore.__tableTapPrototypeMenu = readMenuFromDisk() ?? [...PROTOTYPE_MENU_ITEMS];
+    const fromDisk = readMenuFromDisk();
+    const defaultPriceMap = new Map(PROTOTYPE_MENU_ITEMS.map((item) => [item.id, item.price]));
+    globalForStore.__tableTapPrototypeMenu = fromDisk
+      ? fromDisk.map((item) => ({
+          ...item,
+          price: typeof item.price === 'number' ? item.price : (defaultPriceMap.get(item.id) ?? 0),
+        }))
+      : [...PROTOTYPE_MENU_ITEMS];
   }
   return globalForStore.__tableTapPrototypeMenu;
+}
+
+export function verifyPrototypeAdminPin(pin: string): boolean {
+  const expected = process.env.PROTOTYPE_ADMIN_PIN ?? '123456';
+  return pin === expected;
 }
 
 export function listMenuItems(): PrototypeMenuItem[] {
@@ -103,6 +115,7 @@ export function addMenuItem(input: {
   name: string;
   category: PrototypeMenuItem['category'];
   description: string;
+  price: number;
   tag?: string;
 }): PrototypeMenuItem {
   const items = getMenuState();
@@ -116,6 +129,7 @@ export function addMenuItem(input: {
     name: input.name.trim(),
     category: input.category,
     description: input.description.trim(),
+    price: input.price,
     ...(input.tag?.trim() ? { tag: input.tag.trim() } : {}),
   };
   items.unshift(newItem);
