@@ -195,7 +195,14 @@ export default function AdminMenuPage() {
               Add new items here — the QR menu updates automatically
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/api/prototype/qr"
+              download="tabletap-menu-qr.png"
+              className="rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-xs font-semibold text-ink hover:bg-border/40"
+            >
+              Download Menu QR
+            </a>
             <Link
               href="/"
               className="rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-xs font-semibold text-ink hover:bg-border/40"

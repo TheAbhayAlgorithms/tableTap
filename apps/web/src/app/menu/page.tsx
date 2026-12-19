@@ -174,11 +174,6 @@ export default function MenuPage() {
             <h1 className="font-display text-xl font-semibold text-ink">TableTap Menu</h1>
             <p className="text-xs text-ink-muted">Select items and enter your table number</p>
           </div>
-          <div className="flex items-center gap-3 text-xs font-semibold">
-            <Link href="/" className="text-accent hover:underline">
-              Kitchen
-            </Link>
-          </div>
         </div>
 
         <div className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 pb-3">

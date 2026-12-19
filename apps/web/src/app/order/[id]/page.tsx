@@ -192,12 +192,6 @@ export default function OrderStatusPage() {
           >
             ← Back to Menu
           </Link>
-          <Link
-            href="/kitchen"
-            className="text-xs font-semibold text-accent underline-offset-4 hover:underline"
-          >
-            Open Kitchen Dashboard →
-          </Link>
         </div>
       </div>
     </main>

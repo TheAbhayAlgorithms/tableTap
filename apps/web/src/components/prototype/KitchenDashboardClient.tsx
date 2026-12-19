@@ -67,12 +67,21 @@ export function KitchenDashboardClient() {
               Enter preparation time and accept incoming table orders
             </p>
           </div>
-          <Link
-            href="/menu"
-            className="rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:opacity-90"
-          >
-            Customer Menu
-          </Link>
+          <div className="flex items-center gap-2">
+            <a
+              href="/api/prototype/qr"
+              download="tabletap-menu-qr.png"
+              className="rounded-xl border border-border bg-surface-muted px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-border/40"
+            >
+              Download Menu QR
+            </a>
+            <Link
+              href="/menu"
+              className="rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:opacity-90"
+            >
+              Customer Menu
+            </Link>
+          </div>
         </div>
       </header>
 
