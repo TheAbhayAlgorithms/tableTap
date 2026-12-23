@@ -1,86 +1,91 @@
-# TableTap — Privacy-First QR Table Ordering for Cafes
+# TableTap
 
-TableTap lets cafe guests scan a table QR code with their phone camera and order directly from the browser with **zero app install, zero signup, and zero personal data collection**. Orders appear live on the Kitchen Display System (KDS) and update in real time on the customer's phone.
+Privacy-first QR table ordering platform for cafes, with live Kitchen Display System (KDS) and Admin Console.
 
-## Architecture
+## Key Features
 
-- **Frontend:** Next.js 15 (App Router) + TypeScript (`strict: true`) + Tailwind CSS + Zustand + TanStack Query (`apps/web`)
-- **Shared Packages:**
-  - `@tabletap/core` — Zod schemas, order state machine, minor-unit integer pricing, English/Hindi i18n dictionary
-  - `@tabletap/ui` — Warm cafe & dark KDS design tokens + WCAG AA contrast helpers
-- **Backend:** Supabase (Postgres + Row Level Security + Realtime + Auth + Storage)
-- **Surfaces:**
-  - `/t/[tableSlug]?k=<token>` — Customer Mobile PWA (menu, cart, live tracking)
-  - `/kitchen` — Kitchen Display System (PIN quick-login, 3-column board, ETA/Reject/Delay, Prep List, 86 toggle)
-  - `/admin` — Admin Console (menu, tables & QR rotation, staff & roles, orders, reports + CSV export, settings)
+- **Customer Mobile Ordering (`/t/[tableSlug]?k=<token>`)**: Guests scan a table QR code and order directly from the browser with no signup or app install.
+- **Kitchen Display System (`/kitchen`)**: PIN quick-login, 3-column order board, ETA/reject/delay actions, prep list, and 86 item toggle.
+- **Admin Console (`/admin`)**: Manage menu items, tables and QR rotation, staff roles, orders, reports with CSV export, and settings.
+- **Shared Core & UI Packages**: `@tabletap/core` (Zod schemas, order state machine, minor-unit integer pricing, English/Hindi i18n) and `@tabletap/ui`.
+- **Supabase Backend & RLS**: PostgreSQL with Row Level Security, Realtime updates, and dedicated RLS verification tests.
 
-## Quick Local Setup
+## Tech Stack
+
+- **Monorepo**: `pnpm` workspaces (`apps/web`, `packages/core`, `packages/ui`)
+- **Frontend**: Next.js 15 (App Router), TypeScript (`strict`), Tailwind CSS, Zustand, TanStack Query
+- **Backend**: Supabase (PostgreSQL, Realtime, Auth, Storage)
+- **Testing**: Vitest (`@tabletap/core`), RLS test runner (`tsx`), Playwright E2E
+
+## Prerequisites
+
+- Node.js 20+ and `pnpm` (`pnpm@12.16.1`)
+- Supabase CLI (for local `supabase start`) or a remote Supabase project
+
+## Installation & Running
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/TheAbhayAlgorithms/tableTap.git
+cd tableTap
 pnpm install
-
-# 2. Start local Supabase (Postgres, Auth, Realtime, Storage)
+cp .env.example .env.local
 pnpm supabase:start
-
-# 3. Copy .env.example to .env and apps/web/.env.local (fill keys printed by supabase start)
-cp .env.example .env
-cp .env .env.local && cp .env apps/web/.env.local
-
-# 4. Seed demo cafe ("Brew & Bite Demo Cafe", 8 tables, 30 INR dishes)
 pnpm seed
-
-# 5. Export printable QR codes to ./out/qr/
-pnpm qr-export
-
-# 6. Start the Next.js dev server
 pnpm dev
 ```
 
-## Demo Credentials (Local/Dev Only — Disabled in Production)
+Available scripts in `package.json`:
 
-`pnpm seed` refuses to run when `NODE_ENV=production`.
+- `pnpm dev` — Start `@tabletap/web` dev server
+- `pnpm build` — Build all workspace packages and apps
+- `pnpm typecheck` — Typecheck all workspace packages
+- `pnpm test` — Run `@tabletap/core` Vitest unit tests
+- `pnpm test:rls` — Run Supabase Row Level Security tests
+- `pnpm test:e2e` — Run Playwright end-to-end tests
+- `pnpm seed` / `pnpm reset` — Seed or reset local database
+- `pnpm qr-export` — Export table QR codes
 
-| Role | Email | Password | KDS PIN |
-|---|---|---|---|
-| Owner | `owner@demo.test` | `DemoOwner!123` | `1234` |
-| Kitchen | `kitchen@demo.test` | `DemoKitchen!123` | `1234` |
+## Environment Variables
 
-Demo table QR tokens are written to `./out/qr/demo-tokens.json` during seeding.
+See `.env.example`:
 
-## Printing QR Codes
+| Variable | Purpose |
+| :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL (local default `http://127.0.0.1:55321`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server/scripts only) |
+| `DATABASE_URL` | Direct Postgres connection string for seed and RLS tests |
+| `NEXT_PUBLIC_APP_URL` | Base application URL (defaults to `http://localhost:3000`) |
+| `SESSION_HMAC_SECRET` | HMAC secret for signing customer/occupancy sessions |
+| `NEXT_PUBLIC_ENABLE_PAYMENT_GATEWAY` | Toggle payment gateway feature flag |
+| `NEXT_PUBLIC_DEMO_MODE` | Toggle demo mode |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Optional Web Push notifications |
+| `NEXT_PUBLIC_SENTRY_DSN` | Optional Sentry error tracking |
 
-Run `pnpm qr-export` to generate:
-- Individual `.svg` and `.png` files for every table in `./out/qr/`
-- `./out/qr/printable-a4.html` — Ready-to-print A4 sheet with cafe branding, table labels, and *"Scan to order"* cards.
-
-You can also rotate any table's QR secret from **Admin → Tables & QR** (`Regenerate QR`), which immediately invalidates old printed QRs.
-
-## Testing & Verification
+## Tests
 
 ```bash
-pnpm typecheck      # Strict TypeScript check across all packages
-pnpm test           # Unit tests (state machine, minor-unit pricing, i18n)
-pnpm test:rls       # Postgres RLS isolation & security tests
-pnpm build          # Production Next.js build
-pnpm check:bundle   # Verifies service role & HMAC secrets never leak into client JS
-pnpm test:e2e       # Playwright E2E suite (390px mobile + 1280px desktop)
+pnpm test
+pnpm test:rls
+pnpm test:e2e
 ```
 
-## Deployment (Vercel + Supabase)
+## Folder Structure
 
-1. **Supabase:** Create a Supabase project and push migrations (`supabase db push`).
-2. **Vercel:** Connect the repo with root `apps/web` (or monorepo build command `pnpm --filter @tabletap/web build`), and set all variables from `.env.example`:
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (server-only, never `NEXT_PUBLIC_*`)
-   - `SESSION_HMAC_SECRET` (32+ random bytes)
-   - `NEXT_PUBLIC_APP_URL` (your production domain)
-3. **Uptime & Health:** Monitor `GET /api/health` (`{"ok":true}`).
+```text
+.
+├── apps/web/       # Next.js 15 App Router web app
+├── packages/       # Shared @tabletap/core and @tabletap/ui packages
+├── supabase/       # Migrations and Supabase configuration
+├── scripts/        # Seed, reset, QR export, bundle check, and RLS test runner
+└── e2e/            # Playwright end-to-end tests
+```
 
-## v1.1 Roadmap (Excluded from v1)
+## Design Decisions & Known Limitations
 
-- Online delivery / takeaway flows
-- Customer accounts / loyalty programs
-- Split bills & POS/accounting integrations
-- Multi-branch consolidated dashboards
-- Live payment gateway processing (interface exists behind `NEXT_PUBLIC_ENABLE_PAYMENT_GATEWAY=false`)
+- **Fallback HMAC secret in dev**: `SESSION_HMAC_SECRET` falls back to a development string if unset; set a strong 32+ character secret in production.
+
+## Contributing
+
+1. Fork the repository and create a feature branch.
+2. Run `pnpm typecheck`, `pnpm test`, and `pnpm build` before opening a pull request.
